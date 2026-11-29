@@ -1,0 +1,47 @@
+export type TargetType = 'boss' | 'peer' | 'junior' | 'client' | 'company' | 'custom'
+export type ReactionStyle = 'kneel' | 'sob' | 'cider' | 'random'
+export type ConcreteStyle = Exclude<ReactionStyle, 'random'>
+export type SafetyLabel = 'ok' | 'private_only' | 'crisis'
+export type ReactionType = 'same' | 'cider'
+
+export const TARGETS: { type: TargetType; emoji: string; label: string }[] = [
+  { type: 'boss', emoji: '💼', label: '상사' },
+  { type: 'peer', emoji: '👥', label: '동료' },
+  { type: 'junior', emoji: '🧑‍💼', label: '후배' },
+  { type: 'client', emoji: '🤝', label: '거래처·고객' },
+  { type: 'company', emoji: '🏢', label: '회사 그 자체' },
+  { type: 'custom', emoji: '✏️', label: '직접 입력' },
+]
+
+export const STYLES: { style: ReactionStyle; emoji: string; label: string; desc: string }[] = [
+  { style: 'kneel', emoji: '🙇', label: '무릎 꿇기', desc: '비굴하게 싹싹 빌어요' },
+  { style: 'sob', emoji: '😭', label: '오열 사과', desc: '눈물의 반성문을 써요' },
+  { style: 'cider', emoji: '🎬', label: '사이다 엔딩', desc: '통쾌하게 망신당해요' },
+  { style: 'random', emoji: '🎲', label: '랜덤', desc: '뭐가 나올지 몰라요' },
+]
+
+export const LIMITS = {
+  contentMax: 500,
+  labelMax: 20,
+  freePerDayDevice: 3,
+  freePerDayIp: 20,
+  reportHideThreshold: 3,
+} as const
+
+const CONCRETE: ConcreteStyle[] = ['kneel', 'sob', 'cider']
+
+export function resolveStyle(s: ReactionStyle, rand: () => number = Math.random): ConcreteStyle {
+  if (s !== 'random') return s
+  return CONCRETE[Math.min(CONCRETE.length - 1, Math.floor(rand() * CONCRETE.length))]
+}
+
+export function targetMeta(t: TargetType) {
+  return TARGETS.find((x) => x.type === t) ?? TARGETS[5]
+}
+
+export function isTargetType(v: unknown): v is TargetType {
+  return TARGETS.some((t) => t.type === v)
+}
+export function isReactionStyle(v: unknown): v is ReactionStyle {
+  return STYLES.some((s) => s.style === v)
+}

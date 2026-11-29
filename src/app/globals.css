@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f9f1;
+  --surface: #ffffff;
+  --foreground: #1d2a1f;
+  --muted: #6b7d6e;
+  --line: #dce8d6;
+  --bamboo: #3f9b4f;
+  --bamboo-deep: #2a6e37;
+  --bamboo-soft: #e3f3df;
+  --angry: #ff5a36;
+  --angry-soft: #ffe9e2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101712;
+    --surface: #18221a;
+    --foreground: #e8f0e9;
+    --muted: #93a596;
+    --line: #2a3a2d;
+    --bamboo: #5cc06c;
+    --bamboo-deep: #8bd896;
+    --bamboo-soft: #1f3324;
+    --angry: #ff7a5c;
+    --angry-soft: #3a211b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-bamboo: var(--bamboo);
+  --color-bamboo-deep: var(--bamboo-deep);
+  --color-bamboo-soft: var(--bamboo-soft);
+  --color-angry: var(--angry);
+  --color-angry-soft: var(--angry-soft);
+  --font-display: var(--font-jua);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  word-break: keep-all;
+}
