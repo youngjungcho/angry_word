@@ -56,7 +56,7 @@ npm run build
 src/app/            화면과 API 라우트
 src/lib/domain.ts   대상·반응 스타일·제한값
 src/lib/mask.ts     실명·회사명·연락처 마스킹
-src/lib/quota.ts    하루 무료 횟수 (기기 3회, IP 20회, 서울 자정 기준)
+src/lib/quota.ts    하루 무료 횟수 (기기 3회, IP 20회, 서울 자정 기준). 현재는 꺼져 있음 — src/lib/domain.ts의 LIMITS.quotaEnabled를 true로 바꾸면 켜짐
 src/lib/ai/         프롬프트, 안전 분류, 반응 스트리밍
 src/lib/handlers/   게시·공감·신고·삭제 API 로직
 src/lib/repo/       저장소 인터페이스 (memory / supabase)

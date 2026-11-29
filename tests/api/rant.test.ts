@@ -18,6 +18,7 @@ function setup(opts: { model?: ReturnType<typeof textModel>; label?: string } = 
   const repo = createMemoryRepo()
   const handler = createRantHandler({
     repo,
+    quota: true,
     model: opts.model ?? textModel(['제가 ', '미쳤었습니다']),
     classifyModel: jsonModel({ label: opts.label ?? 'ok', names: [] }),
   })
@@ -60,7 +61,7 @@ describe('POST /api/rant', () => {
   it('AI를 쓸 수 없으면 기본 답변으로 대체하고 저장한다', async () => {
     const { repo, handler, used } = setup({ model: failingModel() as never })
     const failing = failingModel()
-    const h = createRantHandler({ repo, model: failing, classifyModel: failing })
+    const h = createRantHandler({ repo, model: failing, classifyModel: failing, quota: true })
     const res = await h(req(ok))
     expect(res.status).toBe(200)
     expect(res.headers.get('x-fallback')).toBe('1')
@@ -125,5 +126,15 @@ describe('POST /api/rant', () => {
     await expect(res.text()).rejects.toThrow()
     expect(await used()).toBe(0)
     expect(await repo.listRantsByDevice(DEV)).toHaveLength(0)
+  })
+  it('기본 설정은 무제한 무료: 10번 연속 요청해도 모두 통과, 남은 횟수 헤더 없음', async () => {
+    const repo = createMemoryRepo()
+    const h = createRantHandler({ repo, model: textModel(['네']), classifyModel: jsonModel({ label: 'ok', names: [] }) })
+    for (let i = 0; i < 10; i++) {
+      const res = await h(req(ok))
+      expect(res.status).toBe(200)
+      expect(res.headers.get('x-remaining')).toBeNull()
+      await res.text()
+    }
   })
 })

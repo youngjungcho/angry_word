@@ -21,6 +21,8 @@ export const STYLES: { style: ReactionStyle; emoji: string; label: string; desc:
 ]
 
 export const LIMITS = {
+  /** 하루 무료 횟수 제한 사용 여부. 지금은 무제한 무료로 운영 (true로 바꾸면 아래 횟수 제한이 다시 켜짐) */
+  quotaEnabled: false,
   contentMax: 500,
   labelMax: 20,
   freePerDayDevice: 3,

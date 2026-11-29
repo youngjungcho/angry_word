@@ -10,8 +10,8 @@ export default function Privacy() {
       <section className="space-y-1">
         <h2 className="font-bold">1. 수집하는 정보</h2>
         <ul className="list-disc pl-5">
-          <li>익명 기기 식별자(쿠키): 내 기록 조회, 하루 무료 횟수 계산, 공감 중복 방지에 사용</li>
-          <li>IP 주소의 해시값: 무료 횟수 남용 방지에 사용 (원래 IP는 저장하지 않음)</li>
+          <li>익명 기기 식별자(쿠키): 내 기록 조회, 공감 중복 방지, (이용 횟수 제한 시) 횟수 계산에 사용</li>
+          <li>IP 주소의 해시값: 신고 중복 방지와 남용 방지에 사용 (원래 IP는 저장하지 않음)</li>
           <li>이용자가 작성한 글과 AI 반응</li>
         </ul>
         <p>회원가입이 없으며 이름, 이메일, 전화번호를 수집하지 않습니다.</p>
@@ -27,7 +27,7 @@ export default function Privacy() {
       </section>
       <section className="space-y-1">
         <h2 className="font-bold">3. 보관 및 삭제</h2>
-        <p>작성한 글은 &apos;내 기록&apos;에서 언제든 삭제할 수 있습니다. 무료 횟수 기록(기기 식별자·IP 해시와 날짜별 횟수)은 남용 방지 외의 목적으로 사용하지 않습니다.</p>
+        <p>작성한 글은 &apos;내 기록&apos;에서 언제든 삭제할 수 있습니다. 기기 식별자와 IP 해시는 남용 방지 외의 목적으로 사용하지 않습니다.</p>
       </section>
       <section className="space-y-1">
         <h2 className="font-bold">4. 문의</h2>

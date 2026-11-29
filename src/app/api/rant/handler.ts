@@ -34,7 +34,14 @@ function parse(raw: unknown): Body | string {
   return { targetType: b.targetType, style: b.style, content, targetLabel: label || null }
 }
 
-export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; classifyModel?: LanguageModel }) {
+export function createRantHandler(deps: {
+  repo: Repo
+  model?: LanguageModel
+  classifyModel?: LanguageModel
+  /** 무료 횟수 제한 사용 여부 (기본값은 LIMITS.quotaEnabled) */
+  quota?: boolean
+}) {
+  const useQuota = deps.quota ?? LIMITS.quotaEnabled
   return async function POST(req: Request): Promise<Response> {
     let raw: unknown
     try {
@@ -47,9 +54,11 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
 
     const actor = getActor(req)
     const cookieHeaders: Record<string, string> = actor.isNew ? { 'set-cookie': actorCookie(actor.deviceId) } : {}
-    const quota = await reserveQuota(deps.repo, actor)
-    if (!quota.allowed) return Response.json({ error: QUOTA_FAIL }, { status: 429, headers: cookieHeaders })
-    const release = () => releaseQuota(deps.repo, actor).catch((e) => console.error('quota release failed', e))
+    const quota = useQuota ? await reserveQuota(deps.repo, actor) : null
+    if (quota && !quota.allowed) return Response.json({ error: QUOTA_FAIL }, { status: 429, headers: cookieHeaders })
+    const release = async () => {
+      if (quota) await releaseQuota(deps.repo, actor).catch((e) => console.error('quota release failed', e))
+    }
 
     const safety = await classify(body.content, deps.classifyModel ?? deps.model)
     if (safety.label === 'crisis') {
@@ -97,7 +106,7 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
         'x-rant-id': id,
         'x-safety': safety.label,
         'x-style': style,
-        'x-remaining': String(quota.remaining),
+        ...(quota ? { 'x-remaining': String(quota.remaining) } : {}),
         ...(fallback ? { 'x-fallback': '1' } : {}),
         ...cookieHeaders,
       },

@@ -25,7 +25,7 @@ export default function Terms() {
       </section>
       <section className="space-y-1">
         <h2 className="font-bold">4. 이용 제한</h2>
-        <p>AI 반응 생성은 하루 무료 횟수가 정해져 있으며, 비정상적인 이용이 확인되면 이용을 제한할 수 있습니다.</p>
+        <p>현재 AI 반응 생성은 무료이며 횟수 제한이 없습니다. 다만 서비스 운영 상황에 따라 하루 이용 횟수를 정할 수 있고, 비정상적인 이용이 확인되면 이용을 제한할 수 있습니다.</p>
       </section>
       <section className="space-y-1">
         <h2 className="font-bold">5. 광고</h2>
