@@ -23,6 +23,7 @@ export async function classify(content: string, model: LanguageModel = MODEL): P
       prompt: content,
       output: Output.object({ schema }),
       maxRetries: 1,
+      timeout: { totalMs: 10_000 },
     })
     return output
   } catch {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createPublishHandler } from '@/lib/handlers/publish'
 import { createMemoryRepo } from '@/lib/repo/memory'
-import { jsonModel } from '../helpers/mock-models'
+import { jsonModel, namesFromPromptModel, sequenceJsonModel } from '../helpers/mock-models'
 
 const DEV = '11111111-1111-4111-8111-111111111111'
 const OTHER = '22222222-2222-4222-8222-222222222222'
@@ -34,6 +34,7 @@ describe('POST /api/rant/[id]/publish', () => {
   })
   it('확정하면 마스킹본만 숲에 노출', async () => {
     const { handler, repo } = await setup()
+    await handler(req({ confirm: false }), 'r1')
     const res = await handler(req({ confirm: true }), 'r1')
     expect(await res.json()).toEqual({ postId: 'r1' })
     const { items } = await repo.listPosts({ sort: 'new', limit: 20 })
@@ -55,17 +56,51 @@ describe('POST /api/rant/[id]/publish', () => {
   })
   it('재분류에서 private_only면 422', async () => {
     const { handler, repo } = await setup({ label: 'private_only' })
-    expect((await handler(req({ confirm: true }), 'r1')).status).toBe(422)
+    expect((await handler(req({ confirm: false }), 'r1')).status).toBe(422)
     expect((await repo.getRant('r1'))?.isPublic).toBe(false)
   })
   it('이미 게시 409', async () => {
     const { handler } = await setup()
+    await handler(req({ confirm: false }), 'r1')
     await handler(req({ confirm: true }), 'r1')
     expect((await handler(req({ confirm: true }), 'r1')).status).toBe(409)
   })
 })
 
 import { createDeleteHandler } from '@/lib/handlers/publish'
+
+describe('게시 미리보기 일관성', () => {
+  it('미리보기 없이 확정하면 409', async () => {
+    const { handler } = await setup()
+    expect((await handler(req({ confirm: true }), 'r1')).status).toBe(409)
+  })
+  it('확정 시 미리보기에서 본 그대로 게시 (재분류 결과가 달라도)', async () => {
+    const repo = createMemoryRepo()
+    await repo.insertRant({
+      id: 'r2', deviceId: DEV, targetType: 'boss', targetLabel: null, content: '박지훈 진짜 싫다',
+      style: 'kneel', aiResponse: '사과합니다', safety: 'ok',
+    })
+    const handler = createPublishHandler({
+      repo, classifyModel: sequenceJsonModel([{ label: 'ok', names: ['박지훈'] }, { label: 'ok', names: [] }]),
+    })
+    const preview = await (await handler(req({ confirm: false }), 'r2')).json()
+    await handler(req({ confirm: true }), 'r2')
+    const post = await repo.getPost('r2')
+    expect(post?.maskedContent).toBe(preview.maskedContent)
+    expect(post?.maskedContent).not.toContain('박지훈')
+  })
+  it('호칭도 분류해서 회사명·이름을 가린다', async () => {
+    const repo = createMemoryRepo()
+    await repo.insertRant({
+      id: 'r3', deviceId: DEV, targetType: 'company', targetLabel: '카카오', content: '야근 그만',
+      style: 'cider', aiResponse: '카카오가 망신당했다', safety: 'ok',
+    })
+    const handler = createPublishHandler({ repo, classifyModel: namesFromPromptModel(['카카오']) })
+    const p = await (await handler(req({ confirm: false }), 'r3')).json()
+    expect(p.maskedLabel).toBe('○○회사')
+    expect(p.maskedAiResponse).not.toContain('카카오')
+  })
+})
 
 describe('DELETE /api/rant/[id]', () => {
   it('작성 기기만 삭제', async () => {

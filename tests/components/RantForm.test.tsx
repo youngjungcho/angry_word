@@ -57,3 +57,22 @@ describe('RantForm', () => {
     await waitFor(() => expect(screen.getByText(/109/)).toBeInTheDocument())
   })
 })
+
+describe('RantForm 스트림 오류', () => {
+  it('스트림 도중 끊기면 오류 안내, 게시 버튼 없음', async () => {
+    const body = new ReadableStream({
+      start(c) {
+        c.enqueue(new TextEncoder().encode('제가 '))
+        c.error(new Error('boom'))
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { headers: { 'x-rant-id': 'r1', 'x-safety': 'ok', 'x-remaining': '2' } })))
+    const user = userEvent.setup()
+    render(<RantForm />)
+    await user.click(screen.getByRole('button', { name: /상사/ }))
+    await user.type(screen.getByPlaceholderText(/참지 말고/), '야근')
+    await user.click(screen.getByRole('button', { name: /숲에 외치기/ }))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('AI가 잠시 도망갔어요'))
+    expect(screen.queryByRole('button', { name: /숲에 올리기/ })).toBeNull()
+  })
+})

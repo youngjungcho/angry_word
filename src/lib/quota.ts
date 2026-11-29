@@ -19,6 +19,28 @@ export async function checkQuota(repo: Repo, actor: QuotaActor, now: Date = new 
   return { allowed: remaining > 0, remaining }
 }
 
+/**
+ * 무료 횟수를 원자적으로 선점한다. 한도를 넘으면 즉시 되돌리고 allowed=false.
+ * 성공했지만 나중에 AI 실패 등으로 쓰지 못하면 releaseQuota로 반납한다.
+ */
+export async function reserveQuota(repo: Repo, actor: QuotaActor, now: Date = new Date()) {
+  const date = seoulDate(now)
+  const [d, ip] = await Promise.all([
+    repo.incUsage(deviceKey(actor.deviceId), date),
+    repo.incUsage(ipKey(actor.ipHash), date),
+  ])
+  if (d > LIMITS.freePerDayDevice || ip > LIMITS.freePerDayIp) {
+    await releaseQuota(repo, actor, now)
+    return { allowed: false, remaining: 0 }
+  }
+  return { allowed: true, remaining: Math.min(LIMITS.freePerDayDevice - d, LIMITS.freePerDayIp - ip) }
+}
+
+export async function releaseQuota(repo: Repo, actor: QuotaActor, now: Date = new Date()) {
+  const date = seoulDate(now)
+  await Promise.all([repo.decUsage(deviceKey(actor.deviceId), date), repo.decUsage(ipKey(actor.ipHash), date)])
+}
+
 export async function consumeQuota(repo: Repo, actor: QuotaActor, now: Date = new Date()) {
   const date = seoulDate(now)
   await Promise.all([repo.incUsage(deviceKey(actor.deviceId), date), repo.incUsage(ipKey(actor.ipHash), date)])

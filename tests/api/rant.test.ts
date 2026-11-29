@@ -3,7 +3,7 @@ import { createRantHandler } from '@/app/api/rant/handler'
 import { createMemoryRepo } from '@/lib/repo/memory'
 import { deviceKey } from '@/lib/actor'
 import { seoulDate } from '@/lib/quota'
-import { failingModel, jsonModel, textModel } from '../helpers/mock-models'
+import { failingModel, jsonModel, midStreamFailModel, textModel } from '../helpers/mock-models'
 
 const DEV = '11111111-1111-4111-8111-111111111111'
 const req = (body: unknown) =>
@@ -90,5 +90,20 @@ describe('POST /api/rant', () => {
     const res = await handler(new Request('http://x', { method: 'POST', body: JSON.stringify(ok) }))
     await res.text()
     expect(res.headers.get('set-cookie')).toMatch(/^aw_did=/)
+  })
+  it('동시 요청 5개 중 3개만 통과', async () => {
+    const { handler, used } = setup()
+    const res = await Promise.all(Array.from({ length: 5 }, () => handler(req(ok))))
+    await Promise.all(res.map((r) => r.text()))
+    expect(res.map((r) => r.status).sort()).toEqual([200, 200, 200, 429, 429])
+    expect(await used()).toBe(3)
+  })
+  it('스트림 도중 실패 → 클라이언트가 오류를 받고, 차감·저장 없음', async () => {
+    const { repo, handler, used } = setup({ model: midStreamFailModel() as never })
+    const res = await handler(req(ok))
+    expect(res.status).toBe(200)
+    await expect(res.text()).rejects.toThrow()
+    expect(await used()).toBe(0)
+    expect(await repo.listRantsByDevice(DEV)).toHaveLength(0)
   })
 })

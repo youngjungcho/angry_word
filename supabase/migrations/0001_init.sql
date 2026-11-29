@@ -95,13 +95,23 @@ begin
   return coalesce(v_hidden, false);
 end $$;
 
+-- 무료 횟수: 원자적으로 증가시키고 증가 후 값을 반환 (동시 요청 선점용)
 create or replace function public.inc_usage(p_key text, p_date date)
-returns void
+returns int
 language sql as $$
   insert into public.usage_daily (actor_key, date, count) values (p_key, p_date, 1)
-  on conflict (actor_key, date) do update set count = public.usage_daily.count + 1;
+  on conflict (actor_key, date) do update set count = public.usage_daily.count + 1
+  returning count;
+$$;
+
+-- 선점 반납 (AI 실패, 한도 초과 시)
+create or replace function public.dec_usage(p_key text, p_date date)
+returns void
+language sql as $$
+  update public.usage_daily set count = greatest(0, count - 1) where actor_key = p_key and date = p_date;
 $$;
 
 revoke all on function public.toggle_reaction(uuid, text, text) from anon, authenticated;
 revoke all on function public.add_report(uuid, text, text) from anon, authenticated;
 revoke all on function public.inc_usage(text, date) from anon, authenticated;
+revoke all on function public.dec_usage(text, date) from anon, authenticated;

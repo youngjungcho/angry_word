@@ -34,6 +34,10 @@ export function createMemoryRepo(): Repo {
       const r = rants.get(id)
       return r && visible(r) ? toPost(r) : null
     },
+    async saveMasked(id, m) {
+      const r = rants.get(id)
+      if (r) Object.assign(r, { maskedContent: m.content, maskedAiResponse: m.aiResponse, maskedLabel: m.label })
+    },
     async publishRant(id, m, now = new Date()) {
       const r = rants.get(id)
       if (!r) return
@@ -100,7 +104,13 @@ export function createMemoryRepo(): Repo {
     },
     async incUsage(actorKey, date) {
       const k = `${actorKey}|${date}`
-      usage.set(k, (usage.get(k) ?? 0) + 1)
+      const n = (usage.get(k) ?? 0) + 1
+      usage.set(k, n)
+      return n
+    },
+    async decUsage(actorKey, date) {
+      const k = `${actorKey}|${date}`
+      usage.set(k, Math.max(0, (usage.get(k) ?? 0) - 1))
     },
     async logEvent(name, actorKey) {
       events.push({ name, actorKey, at: new Date().toISOString() })

@@ -3,8 +3,13 @@ import { createReactionHandler, createReportHandler } from '@/lib/handlers/posts
 import { createMemoryRepo } from '@/lib/repo/memory'
 
 const DEV = '11111111-1111-4111-8111-111111111111'
-const req = (body: unknown) =>
-  new Request('http://x', { method: 'POST', headers: { cookie: `aw_did=${DEV}` }, body: JSON.stringify(body) })
+const req = (body: unknown, dev: string | null = DEV, ip = '1.1.1.1') =>
+  new Request('http://x', {
+    method: 'POST',
+    headers: { ...(dev ? { cookie: `aw_did=${dev}` } : {}), 'x-forwarded-for': ip },
+    body: JSON.stringify(body),
+  })
+const devN = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
 async function setup() {
   const repo = createMemoryRepo()
@@ -34,5 +39,20 @@ describe('reaction / report', () => {
     const { report } = await setup()
     expect(await (await report(req({ reason: '실명 노출' }), 'p1')).json()).toEqual({ ok: true })
     expect((await report(req({ reason: 'x' }), 'nope')).status).toBe(404)
+  })
+  it('쿠키 없는 공감·신고는 403', async () => {
+    const { react, report } = await setup()
+    expect((await react(req({ type: 'same' }, null), 'p1')).status).toBe(403)
+    expect((await report(req({ reason: 'x' }, null), 'p1')).status).toBe(403)
+  })
+  it('같은 IP에서 쿠키만 바꿔 신고해도 숨겨지지 않음', async () => {
+    const { report, repo } = await setup()
+    for (let i = 0; i < 3; i++) await report(req({ reason: 'x' }, devN(i), '7.7.7.7'), 'p1')
+    expect(await repo.getPost('p1')).not.toBeNull()
+  })
+  it('서로 다른 IP 3곳에서 신고하면 숨김', async () => {
+    const { report, repo } = await setup()
+    for (let i = 0; i < 3; i++) await report(req({ reason: 'x' }, devN(i), `8.8.8.${i}`), 'p1')
+    expect(await repo.getPost('p1')).toBeNull()
   })
 })

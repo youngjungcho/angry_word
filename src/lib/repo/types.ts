@@ -49,6 +49,8 @@ export interface Repo {
   insertRant(r: NewRant, now?: Date): Promise<Rant>
   getRant(id: string): Promise<Rant | null>
   getPost(id: string): Promise<Post | null>
+  /** 게시 미리보기로 만든 마스킹본을 저장(아직 비공개) */
+  saveMasked(id: string, masked: { content: string; aiResponse: string; label: string | null }): Promise<void>
   publishRant(id: string, masked: { content: string; aiResponse: string; label: string | null }, now?: Date): Promise<void>
   deleteRant(id: string, deviceId: string): Promise<boolean>
   listRantsByDevice(deviceId: string): Promise<Rant[]>
@@ -58,7 +60,9 @@ export interface Repo {
   getActiveReactions(postIds: string[], actorKey: string): Promise<Record<string, ReactionType[]>>
   addReport(postId: string, actorKey: string, reason: string): Promise<{ hidden: boolean }>
   getUsage(actorKey: string, date: string): Promise<number>
-  incUsage(actorKey: string, date: string): Promise<void>
+  /** 원자적으로 1 증가시키고 증가 후 값을 돌려준다 */
+  incUsage(actorKey: string, date: string): Promise<number>
+  decUsage(actorKey: string, date: string): Promise<void>
   logEvent(name: string, actorKey: string): Promise<void>
 }
 

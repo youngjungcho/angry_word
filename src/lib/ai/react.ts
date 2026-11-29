@@ -18,6 +18,7 @@ export async function startReaction(input: PromptInput & { content: string }, mo
     instructions: buildSystemPrompt(input),
     prompt: buildUserPrompt(input.content),
     maxRetries: 1,
+    timeout: { firstChunkMs: 15_000, chunkMs: 10_000, totalMs: 45_000 },
     onError({ error: e }) {
       error = e
     },

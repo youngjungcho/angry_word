@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { LanguageModel } from 'ai'
 import { LIMITS, isReactionStyle, isTargetType, resolveStyle, type TargetType, type ReactionStyle } from '@/lib/domain'
 import { actorCookie, getActor } from '@/lib/actor'
-import { checkQuota, consumeQuota } from '@/lib/quota'
+import { releaseQuota, reserveQuota } from '@/lib/quota'
 import { classify } from '@/lib/ai/safety'
 import { startReaction } from '@/lib/ai/react'
 import type { Repo } from '@/lib/repo/types'
@@ -46,15 +46,22 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
 
     const actor = getActor(req)
     const cookieHeaders: Record<string, string> = actor.isNew ? { 'set-cookie': actorCookie(actor.deviceId) } : {}
-    const quota = await checkQuota(deps.repo, actor)
+    const quota = await reserveQuota(deps.repo, actor)
     if (!quota.allowed) return Response.json({ error: QUOTA_FAIL }, { status: 429, headers: cookieHeaders })
+    const release = () => releaseQuota(deps.repo, actor).catch((e) => console.error('quota release failed', e))
 
     const safety = await classify(body.content, deps.classifyModel ?? deps.model)
-    if (safety.label === 'crisis') return Response.json({ crisis: true }, { headers: cookieHeaders })
+    if (safety.label === 'crisis') {
+      await release()
+      return Response.json({ crisis: true }, { headers: cookieHeaders })
+    }
 
     const style = resolveStyle(body.style)
     const reaction = await startReaction({ ...body, style }, deps.model)
-    if (reaction.first === null) return Response.json({ error: AI_FAIL }, { status: 502, headers: cookieHeaders })
+    if (reaction.first === null) {
+      await release()
+      return Response.json({ error: AI_FAIL }, { status: 502, headers: cookieHeaders })
+    }
 
     const id = randomUUID()
     const encoder = new TextEncoder()
@@ -69,17 +76,17 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
             full += n.value
             controller.enqueue(encoder.encode(n.value))
           }
-          if (!reaction.failed()) {
-            await deps.repo.insertRant({
-              id, deviceId: actor.deviceId, targetType: body.targetType, targetLabel: body.targetLabel,
-              content: body.content, style, aiResponse: full, safety: safety.label,
-            })
-            await consumeQuota(deps.repo, actor)
-          }
+          if (reaction.failed()) throw new Error('reaction stream failed')
+          await deps.repo.insertRant({
+            id, deviceId: actor.deviceId, targetType: body.targetType, targetLabel: body.targetLabel,
+            content: body.content, style, aiResponse: full, safety: safety.label,
+          })
+          controller.close()
         } catch (e) {
           console.error('rant stream failed', e)
-        } finally {
-          controller.close()
+          await release()
+          // 클라이언트의 reader.read()가 실패하도록 스트림을 오류로 끝낸다
+          controller.error(new Error(AI_FAIL))
         }
       },
     })
@@ -90,7 +97,7 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
         'x-rant-id': id,
         'x-safety': safety.label,
         'x-style': style,
-        'x-remaining': String(quota.remaining - 1),
+        'x-remaining': String(quota.remaining),
         ...cookieHeaders,
       },
     })

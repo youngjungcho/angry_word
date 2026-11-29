@@ -16,7 +16,19 @@ export function createPublishHandler(deps: { repo: Repo; classifyModel?: Languag
     if (rant.isPublic) return err('이미 숲에 올린 글이에요', 409)
     if (rant.safety !== 'ok') return err('이 글은 나만 볼 수 있어요', 422)
 
-    const check = await classify(rant.content, deps.classifyModel)
+    if (body?.confirm === true) {
+      // 사용자가 미리보기에서 확인한 마스킹본 그대로 게시한다
+      if (rant.maskedContent === null || rant.maskedAiResponse === null) return err('미리보기를 먼저 확인해 주세요', 409)
+      const masked = { content: rant.maskedContent, aiResponse: rant.maskedAiResponse, label: rant.maskedLabel }
+      await deps.repo.publishRant(id, masked)
+      return Response.json({ postId: id })
+    }
+
+    if (rant.maskedContent !== null && rant.maskedAiResponse !== null) {
+      return Response.json({ maskedContent: rant.maskedContent, maskedAiResponse: rant.maskedAiResponse, maskedLabel: rant.maskedLabel })
+    }
+    // 호칭도 함께 분류해야 호칭 속 실명·회사명을 찾을 수 있다
+    const check = await classify([rant.targetLabel, rant.content].filter(Boolean).join('\n'), deps.classifyModel)
     if (check.label !== 'ok') return err('이 글은 나만 볼 수 있어요', 422)
 
     const extraTerms = rant.targetLabel ? [rant.targetLabel] : []
@@ -26,14 +38,10 @@ export function createPublishHandler(deps: { repo: Repo; classifyModel?: Languag
       aiResponse: maskText(rant.aiResponse, opts),
       label: rant.targetLabel ? maskText(rant.targetLabel, opts) : null,
     }
-    if (body?.confirm !== true) {
-      return Response.json({ maskedContent: masked.content, maskedAiResponse: masked.aiResponse, maskedLabel: masked.label })
-    }
-    await deps.repo.publishRant(id, masked)
-    return Response.json({ postId: id })
+    await deps.repo.saveMasked(id, masked)
+    return Response.json({ maskedContent: masked.content, maskedAiResponse: masked.aiResponse, maskedLabel: masked.label })
   }
 }
-
 
 export function createDeleteHandler(deps: { repo: Repo }) {
   return async function DELETE(req: Request, id: string): Promise<Response> {

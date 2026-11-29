@@ -45,3 +45,22 @@ describe('getActor', () => {
     expect(a.isNew).toBe(true)
   })
 })
+
+import { releaseQuota, reserveQuota } from '@/lib/quota'
+
+describe('reserveQuota (원자적 선점)', () => {
+  it('동시에 5번 선점해도 3번만 성공', async () => {
+    const repo = createMemoryRepo()
+    const actor = { deviceId: 'd1', ipHash: 'ip1' }
+    const results = await Promise.all(Array.from({ length: 5 }, () => reserveQuota(repo, actor)))
+    expect(results.filter((r) => r.allowed)).toHaveLength(3)
+    expect(results.filter((r) => r.allowed).map((r) => r.remaining).sort()).toEqual([0, 1, 2])
+  })
+  it('반납하면 다시 쓸 수 있다', async () => {
+    const repo = createMemoryRepo()
+    const actor = { deviceId: 'd1', ipHash: 'ip1' }
+    for (let i = 0; i < 3; i++) await reserveQuota(repo, actor)
+    await releaseQuota(repo, actor)
+    expect((await reserveQuota(repo, actor)).allowed).toBe(true)
+  })
+})

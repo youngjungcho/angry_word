@@ -56,6 +56,11 @@ export function createSupabaseRepo(url: string, serviceKey: string): Repo {
       const row = check(await publicPosts().eq('id', id).maybeSingle())
       return row ? toPost(fromRow(row as Row)) : null
     },
+    async saveMasked(id, m) {
+      check(await db.from('rants').update({
+        masked_content: m.content, masked_ai_response: m.aiResponse, masked_label: m.label,
+      }).eq('id', id).eq('is_public', false))
+    },
     async publishRant(id, m, now = new Date()) {
       check(await db.from('rants').update({
         is_public: true, masked_content: m.content, masked_ai_response: m.aiResponse, masked_label: m.label,
@@ -108,7 +113,10 @@ export function createSupabaseRepo(url: string, serviceKey: string): Repo {
       return Number((row as Row | null)?.count ?? 0)
     },
     async incUsage(actorKey, date) {
-      check(await db.rpc('inc_usage', { p_key: actorKey, p_date: date }))
+      return Number(check(await db.rpc('inc_usage', { p_key: actorKey, p_date: date })))
+    },
+    async decUsage(actorKey, date) {
+      check(await db.rpc('dec_usage', { p_key: actorKey, p_date: date }))
     },
     async logEvent(name, actorKey) {
       check(await db.from('events').insert({ name, actor_key: actorKey }))
