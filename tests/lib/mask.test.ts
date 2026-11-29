@@ -14,8 +14,8 @@ describe('maskText', () => {
     expect(maskText('삼성전자 다님', { names: ['삼성전자'] })).toBe('○○회사 다님')
   })
   it('호칭도 가린다', () => {
-    expect(maskText('김부장 싫어', { extraTerms: ['김부장'] })).toBe('김○○ 싫어')
-    expect(maskText('박과장님 왜요', { extraTerms: ['박과장'] })).toBe('박○○님 왜요')
+    expect(maskText('김부장 싫어', { extraTerms: ['김부장'] })).toBe('김○○ 부장 싫어')
+    expect(maskText('박과장님 왜요', { extraTerms: ['박과장'] })).toBe('박○○ 과장님 왜요')
   })
   it('직함만 있는 호칭은 그대로 둔다', () => {
     expect(maskText('부장님 왜요', { extraTerms: ['부장님'] })).toBe('부장님 왜요')

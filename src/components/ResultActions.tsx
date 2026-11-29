@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { SafetyLabel } from '@/lib/domain'
 import { addRelief } from '@/lib/relief'
+import { PublishSheet } from './PublishSheet'
 
 export function ResultActions({
-  rantId, safety, shareText, onRetry, publishedId,
+  rantId, safety, shareText, onRetry, publishedId, autoPublish = false,
 }: {
   rantId: string | null
   safety: SafetyLabel
@@ -16,6 +17,7 @@ export function ResultActions({
 }) {
   const [relief, setRelief] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  const [publishing, setPublishing] = useState(autoPublish && !!rantId)
 
   async function share() {
     const text = `${shareText}\n\n🌲 앵그리워드 — 직장인 대나무숲`
@@ -48,15 +50,16 @@ export function ResultActions({
         ) : publishedId ? (
           <Link href={`/forest/${publishedId}`} className={`${btn} text-center`}>🌲 숲에서 보기</Link>
         ) : rantId ? (
-          <Link href={`/result/${rantId}?publish=1`} className={`${btn} bg-bamboo text-center text-white`}>
+          <button type="button" onClick={() => setPublishing(true)} className={`${btn} bg-bamboo text-white`}>
             📢 숲에 올리기
-          </Link>
+          </button>
         ) : null}
         <button type="button" className={`${btn} ${safety === 'private_only' ? 'col-span-2' : ''}`} onClick={share}>
           🖼 공유하기
         </button>
       </div>
       {note && <p role="status" className="text-center text-xs text-bamboo-deep">{note}</p>}
+      {publishing && rantId && <PublishSheet rantId={rantId} onClose={() => setPublishing(false)} />}
     </div>
   )
 }

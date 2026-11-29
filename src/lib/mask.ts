@@ -3,7 +3,7 @@ const TITLES = '본부장|부장|차장|과장|대리|팀장|실장|사장|상�
 
 const PHONE = /(?<!\d)01[016789]-?\d{3,4}-?\d{4}(?!\d)|(?<!\d)0\d{1,2}-\d{3,4}-\d{4}(?!\d)/g
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
-const SURNAME_TITLE = new RegExp(`(?<![가-힣])([${SURNAMES}])(?:${TITLES})`, 'g')
+const SURNAME_TITLE = new RegExp(`(?<![가-힣])([${SURNAMES}])(${TITLES})`, 'g')
 const PERSON_NAME = new RegExp(`^[${SURNAMES}][가-힣]{1,3}$`)
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -40,5 +40,5 @@ export function maskText(text: string, opts: MaskOptions = {}): string {
   for (const [from, to] of [...replacements].sort((a, b) => b[0].length - a[0].length)) {
     out = out.replace(new RegExp(escape(from), 'g'), to)
   }
-  return out.replace(SURNAME_TITLE, '$1○○')
+  return out.replace(SURNAME_TITLE, '$1○○ $2')
 }

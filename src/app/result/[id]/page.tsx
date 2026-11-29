@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -9,6 +10,7 @@ import { ResultActions } from '@/components/ResultActions'
 export const metadata: Metadata = { title: '내 화풀이 결과', robots: { index: false } }
 
 async function Result({ params, searchParams }: PageProps<'/result/[id]'>) {
+  await connection()
   const [{ id }, sp, deviceId] = await Promise.all([params, searchParams, currentDeviceId()])
   const rant = await getRepo().getRant(id)
   if (!rant || !deviceId || rant.deviceId !== deviceId) notFound()
