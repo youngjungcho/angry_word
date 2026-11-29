@@ -7,6 +7,7 @@ import { ReactionView } from './ReactionView'
 import { CrisisNotice } from './CrisisNotice'
 import { LockedSpecials } from './LockedSpecials'
 import { ResultActions } from './ResultActions'
+import { AdSlot } from './AdSlot'
 
 type Phase = 'edit' | 'streaming' | 'done' | 'crisis'
 
@@ -140,6 +141,7 @@ export function RantForm() {
               onRetry={remaining === 0 ? undefined : submit}
             />
           )}
+          {phase === 'done' && <AdSlot slot="result" />}
         </div>
       )}
     </div>

@@ -34,3 +34,12 @@ export function createPublishHandler(deps: { repo: Repo; classifyModel?: Languag
   }
 }
 
+
+export function createDeleteHandler(deps: { repo: Repo }) {
+  return async function DELETE(req: Request, id: string): Promise<Response> {
+    const actor = getActor(req)
+    if (actor.isNew) return err('글을 찾을 수 없어요', 404)
+    const ok = await deps.repo.deleteRant(id, actor.deviceId)
+    return ok ? Response.json({ ok: true }) : err('글을 찾을 수 없어요', 404)
+  }
+}

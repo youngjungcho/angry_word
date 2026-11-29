@@ -64,3 +64,16 @@ describe('POST /api/rant/[id]/publish', () => {
     expect((await handler(req({ confirm: true }), 'r1')).status).toBe(409)
   })
 })
+
+import { createDeleteHandler } from '@/lib/handlers/publish'
+
+describe('DELETE /api/rant/[id]', () => {
+  it('작성 기기만 삭제', async () => {
+    const { repo } = await setup()
+    const del = createDeleteHandler({ repo })
+    const mk = (dev: string) => new Request('http://x', { method: 'DELETE', headers: { cookie: `aw_did=${dev}` } })
+    expect((await del(mk(OTHER), 'r1')).status).toBe(404)
+    expect((await del(mk(DEV), 'r1')).status).toBe(200)
+    expect(await repo.getRant('r1')).toBeNull()
+  })
+})
