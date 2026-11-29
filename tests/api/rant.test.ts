@@ -57,13 +57,33 @@ describe('POST /api/rant', () => {
     const res = await handler(new Request('http://x', { method: 'POST', body: 'nope' }))
     expect(res.status).toBe(400)
   })
-  it('AI 실패 → 502, 차감·저장 없음', async () => {
+  it('AI를 쓸 수 없으면 기본 답변으로 대체하고 저장한다', async () => {
     const { repo, handler, used } = setup({ model: failingModel() as never })
+    const failing = failingModel()
+    const h = createRantHandler({ repo, model: failing, classifyModel: failing })
+    const res = await h(req(ok))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('x-fallback')).toBe('1')
+    expect(res.headers.get('x-safety')).toBe('ok')
+    const text = await res.text()
+    expect(text.length).toBeGreaterThan(20)
+    const saved = await repo.getRant(res.headers.get('x-rant-id')!)
+    expect(saved?.aiResponse).toBe(text)
+    expect(await used()).toBe(1)
+    void handler
+  })
+  it('AI를 쓸 수 없을 때도 위기 신호는 상담 안내', async () => {
+    const repo = createMemoryRepo()
+    const failing = failingModel()
+    const h = createRantHandler({ repo, model: failing, classifyModel: failing })
+    const res = await h(req({ ...ok, content: '회사 때문에 다 죽고 싶다' }))
+    expect(await res.json()).toEqual({ crisis: true })
+  })
+  it('정상 AI 응답에는 x-fallback 헤더가 없다', async () => {
+    const { handler } = setup()
     const res = await handler(req(ok))
-    expect(res.status).toBe(502)
-    expect((await res.json()).error).toBe('AI가 잠시 도망갔어요. 다시 시도해 주세요')
-    expect(await used()).toBe(0)
-    expect(await repo.listRantsByDevice(DEV)).toHaveLength(0)
+    await res.text()
+    expect(res.headers.get('x-fallback')).toBeNull()
   })
   it('하루 3회 사용 후 429', async () => {
     const { repo, handler } = setup()

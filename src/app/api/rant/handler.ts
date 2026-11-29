@@ -5,6 +5,7 @@ import { actorCookie, getActor } from '@/lib/actor'
 import { releaseQuota, reserveQuota } from '@/lib/quota'
 import { classify } from '@/lib/ai/safety'
 import { startReaction } from '@/lib/ai/react'
+import { fallbackReaction } from '@/lib/ai/fallback'
 import type { Repo } from '@/lib/repo/types'
 
 export const AI_FAIL = 'AI가 잠시 도망갔어요. 다시 시도해 주세요'
@@ -58,25 +59,24 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
 
     const style = resolveStyle(body.style)
     const reaction = await startReaction({ ...body, style }, deps.model)
-    if (reaction.first === null) {
-      await release()
-      return Response.json({ error: AI_FAIL }, { status: 502, headers: cookieHeaders })
-    }
+    // AI를 쓸 수 없으면(결제 미등록·장애) 오류 대신 미리 써 둔 기본 답변을 보여 준다
+    const fallback = reaction.first === null
+    const first = fallback ? fallbackReaction({ ...body, style }) : reaction.first!
 
     const id = randomUUID()
     const encoder = new TextEncoder()
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
-        let full = reaction.first!
+        let full = first
         controller.enqueue(encoder.encode(full))
         try {
-          for (;;) {
+          while (!fallback) {
             const n = await reaction.rest.next()
             if (n.done) break
             full += n.value
             controller.enqueue(encoder.encode(n.value))
           }
-          if (reaction.failed()) throw new Error('reaction stream failed')
+          if (!fallback && reaction.failed()) throw new Error('reaction stream failed')
           await deps.repo.insertRant({
             id, deviceId: actor.deviceId, targetType: body.targetType, targetLabel: body.targetLabel,
             content: body.content, style, aiResponse: full, safety: safety.label,
@@ -98,6 +98,7 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
         'x-safety': safety.label,
         'x-style': style,
         'x-remaining': String(quota.remaining),
+        ...(fallback ? { 'x-fallback': '1' } : {}),
         ...cookieHeaders,
       },
     })

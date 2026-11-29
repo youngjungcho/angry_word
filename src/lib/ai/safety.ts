@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { SafetyLabel } from '@/lib/domain'
 import { MODEL } from './model'
 import { CLASSIFY_PROMPT } from './prompts'
+import { localClassify } from './fallback'
 
 const schema = z.object({
   label: z.enum(['ok', 'private_only', 'crisis']),
@@ -12,9 +13,11 @@ const schema = z.object({
 export interface Classification {
   label: SafetyLabel
   names: string[]
+  /** false면 AI 대신 로컬 규칙으로 분류한 결과 */
+  ai: boolean
 }
 
-/** 분류 실패 시 공개를 막는 쪽(private_only)으로 안전하게 떨어진다. */
+/** AI 분류가 실패하면 로컬 규칙(위기 신호 감지)으로 대신한다. */
 export async function classify(content: string, model: LanguageModel = MODEL): Promise<Classification> {
   try {
     const { output } = await generateText({
@@ -25,9 +28,9 @@ export async function classify(content: string, model: LanguageModel = MODEL): P
       maxRetries: 1,
       timeout: { totalMs: 10_000 },
     })
-    return output
+    return { ...output, ai: true }
   } catch (e) {
     console.error('classify failed', e)
-    return { label: 'private_only', names: [] }
+    return { ...localClassify(content), ai: false }
   }
 }

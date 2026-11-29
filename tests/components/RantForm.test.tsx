@@ -76,3 +76,15 @@ describe('RantForm 스트림 오류', () => {
     expect(screen.queryByRole('button', { name: /숲에 올리기/ })).toBeNull()
   })
 })
+
+describe('RantForm 기본 답변', () => {
+  it('x-fallback이면 기본 답변 안내를 보여 준다', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('(무릎을 꿇으며) 잘못했습니다', { headers: { 'x-rant-id': 'r1', 'x-safety': 'ok', 'x-remaining': '2', 'x-fallback': '1' } })))
+    const user = userEvent.setup()
+    render(<RantForm />)
+    await user.click(screen.getByRole('button', { name: /상사/ }))
+    await user.type(screen.getByPlaceholderText(/참지 말고/), '야근')
+    await user.click(screen.getByRole('button', { name: /숲에 외치기/ }))
+    await waitFor(() => expect(screen.getByText(/기본 답변/)).toBeInTheDocument())
+  })
+})

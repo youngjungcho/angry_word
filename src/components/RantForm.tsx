@@ -22,6 +22,7 @@ export function RantForm() {
   const [safety, setSafety] = useState<SafetyLabel>('ok')
   const [remaining, setRemaining] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [isFallback, setIsFallback] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
 
   const canSubmit = target !== null && content.trim().length > 0 && phase !== 'streaming'
@@ -51,6 +52,7 @@ export function RantForm() {
         return
       }
       setRantId(res.headers.get('x-rant-id'))
+      setIsFallback(res.headers.get('x-fallback') === '1')
       setSafety((res.headers.get('x-safety') as SafetyLabel) ?? 'ok')
       const rem = res.headers.get('x-remaining')
       if (rem !== null) setRemaining(Number(rem))
@@ -133,6 +135,9 @@ export function RantForm() {
             reaction={reaction || '...'}
             streaming={phase === 'streaming'}
           />
+          {phase === 'done' && isFallback && (
+            <p className="text-center text-xs text-muted">🤖 지금은 AI가 잠깐 쉬는 중이라 미리 준비한 기본 답변을 보여 드렸어요</p>
+          )}
           {phase === 'done' && (
             <ResultActions
               rantId={rantId}
