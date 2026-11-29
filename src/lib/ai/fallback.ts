@@ -1,4 +1,4 @@
-import { targetMeta, type ConcreteStyle, type SafetyLabel, type TargetType } from '@/lib/domain'
+import { type ConcreteStyle, type SafetyLabel, type TargetType } from '@/lib/domain'
 
 /**
  * AI를 쓸 수 없을 때(결제 미등록, 장애 등) 보여 주는 기본 답변.
@@ -151,6 +151,16 @@ const TARGET_BONUS: Record<TargetType, string[]> = {
   custom: ['다시는 그러지 않겠습니다. 진심입니다.', '앞으로 잘하겠습니다. 지켜봐 주세요.'],
 }
 
+/** 호칭이 없을 때 부르는 이름 (대상 분류 이름은 사람 이름처럼 읽히지 않아서 따로 둔다) */
+const DEFAULT_WHO: Record<TargetType, string> = {
+  boss: '부장님',
+  peer: '옆자리 동료',
+  junior: '후배',
+  client: '거래처 담당자',
+  company: '회사',
+  custom: '그 사람',
+}
+
 export function detectTopic(content: string): string | null {
   return TOPICS.find((t) => t.re.test(content))?.id ?? null
 }
@@ -176,7 +186,7 @@ export function fallbackReaction(
   rand: () => number = Math.random,
 ): string {
   const pick = <T,>(xs: T[]) => xs[Math.min(xs.length - 1, Math.floor(rand() * xs.length))]
-  const who = input.targetLabel?.trim() || targetMeta(input.targetType).label
+  const who = input.targetLabel?.trim() || DEFAULT_WHO[input.targetType]
   const body = withJosa(pick(FALLBACK_TEMPLATES[input.targetType][input.style]), who)
   const topic = input.content ? TOPICS.find((t) => t.re.test(input.content!)) : undefined
   const ps = topic ? pick(topic.lines) : pick(TARGET_BONUS[input.targetType])

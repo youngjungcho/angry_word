@@ -77,3 +77,13 @@ describe('내용에 맞는 추신', () => {
     expect(t).toMatch(/야근|퇴근|6시/)
   })
 })
+
+describe('호칭이 없을 때 부르는 이름', () => {
+  it('분류 이름 대신 자연스러운 호칭을 쓴다', () => {
+    const t = fallbackReaction({ targetType: 'client', targetLabel: null, style: 'cider' }, () => 0)
+    expect(t).not.toContain('거래처·고객')
+    expect(t).toContain('거래처 담당자')
+    const b = fallbackReaction({ targetType: 'boss', targetLabel: '', style: 'cider' }, () => 0)
+    expect(b).toContain('부장님')
+  })
+})
