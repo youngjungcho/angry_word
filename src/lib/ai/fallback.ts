@@ -192,6 +192,20 @@ const SINCERE_TOPIC: Record<string, string> = {
   commute: '출근 문제로 부담 드리지 않도록 유연하게 배려하겠습니다.',
 }
 
+/** 진지하게 + 동료: 반말로 맞춘 주제별 약속 */
+const SINCERE_TOPIC_PEER: Record<string, string> = {
+  credit: '앞으로 네가 한 일은 네 성과로 분명히 말할게.',
+  meeting: '앞으로 회의 때 네 말 끊지 않고 끝까지 들을게.',
+  overtime: '앞으로 내 몫은 내가 끝내고, 너한테 야근 떠넘기지 않을게.',
+  weekend: '쉬는 날에는 연락하지 않을게. 푹 쉬어.',
+  chat: '앞으로 업무 연락은 업무 시간에만 할게.',
+  pay: '네 노력이 제대로 인정받도록 나도 같이 말할게.',
+  dinner: '술자리는 네가 원할 때만 같이 하자. 강요 안 할게.',
+  report: '자료는 처음부터 제대로 정리해서 넘길게.',
+  attitude: '앞으로 말 한마디도 존중하면서 할게.',
+  commute: '출근 문제로 너 곤란하게 만들지 않을게.',
+}
+
 const SINCERE_CLOSING: Record<TargetType, string> = {
   boss: '앞으로는 먼저 듣고, 존중하는 상사가 되도록 노력하겠습니다.',
   peer: '앞으로는 내 몫은 내가 책임지고, 너를 먼저 배려할게.',
@@ -250,7 +264,8 @@ export function fallbackReaction(
   const topic = input.content ? TOPICS.find((t) => t.re.test(input.content!)) : undefined
   if (input.style === 'sincere') {
     // 진지하게: 유머 추신 대신 진지한 약속으로 끝낸다
-    return `${body}\n${topic ? SINCERE_TOPIC[topic.id] : SINCERE_CLOSING[input.targetType]}`
+    const topics = input.targetType === 'peer' ? SINCERE_TOPIC_PEER : SINCERE_TOPIC
+    return `${body}\n${topic ? topics[topic.id] : SINCERE_CLOSING[input.targetType]}`
   }
   const ps = topic ? pick(topic.lines) : pick(TARGET_BONUS[input.targetType])
   return `${body}\n(추신: ${ps})`

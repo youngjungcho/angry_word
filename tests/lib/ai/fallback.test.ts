@@ -98,3 +98,12 @@ describe('진지하게', () => {
     }
   })
 })
+
+describe('동료에게는 끝까지 반말', () => {
+  it.each(['회의 때마다 말 끊지 마', '야근 좀 그만', '주말에 연락하지 마', '그냥 싫어'])('%s', (content) => {
+    for (let r = 0; r < 1; r += 0.25) {
+      const t = fallbackReaction({ targetType: 'peer', targetLabel: null, style: 'sincere', content }, () => r)
+      expect(t).not.toMatch(/습니다|겠어요|드리/)
+    }
+  })
+})
