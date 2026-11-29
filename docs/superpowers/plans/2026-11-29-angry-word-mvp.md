@@ -14,7 +14,7 @@
 
 - Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`, AI SDK는 `node_modules/ai/docs/`의 해당 버전 문서를 확인한다(기억한 API 사용 금지).
 - `export const runtime = 'edge'` 사용 금지 (Node.js 런타임).
-- AI 모델은 게이트웨이 문자열 `anthropic/claude-haiku-5-5` 하나를 `src/lib/ai/model.ts`의 상수로만 참조한다. provider 전용 패키지 미사용.
+- AI 모델은 게이트웨이 문자열 `anthropic/claude-haiku-5.5` 하나를 `src/lib/ai/model.ts`의 상수로만 참조한다. provider 전용 패키지 미사용.
 - 모바일 우선: 375px 기준, 좌우 여백 16px, 가로 스크롤 없음.
 - 모든 사용자 노출 문구는 한국어.
 - 할 말 입력 최대 500자, 호칭 최대 20자.
@@ -148,7 +148,7 @@ tests/ (src 구조를 따라 *.test.ts)
 **Interfaces:**
 - Consumes: Task 1 타입, Task 3 `getActor/checkQuota/consumeQuota/Repo`
 - Produces:
-  - `MODEL = 'anthropic/claude-haiku-5-5'`
+  - `MODEL = 'anthropic/claude-haiku-5.5'`
   - `buildSystemPrompt(input: {targetType; targetLabel?; style: Exclude<ReactionStyle,'random'>}): string`
   - `classify(content: string, model?): Promise<{label: SafetyLabel; names: string[]}>` (구조화 출력, `names`는 마스킹용 인명/회사명)
   - `streamReaction(input, model?)` → AI SDK 스트림 결과

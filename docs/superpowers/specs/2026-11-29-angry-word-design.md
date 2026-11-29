@@ -89,7 +89,7 @@
 
 ### 6.3 AI 설계
 
-- 모델: Vercel AI Gateway를 거쳐 Claude를 쓴다(빠르고 저렴한 모델 우선, 예: `anthropic/claude-haiku-5-5`). AI SDK로 스트리밍한다.
+- 모델: Vercel AI Gateway를 거쳐 Claude를 쓴다(빠르고 저렴한 모델 우선, 예: `anthropic/claude-haiku-5.5`). AI SDK로 스트리밍한다.
 - 시스템 프롬프트 원칙
   - AI는 "대상" 역할이다. 사용자 편에서 완전히 항복하거나 망가진다.
   - 유머 톤을 유지한다. 과장, 직장인 밈(법카, 칼퇴, 연차, 회식)을 활용한다.

@@ -26,7 +26,8 @@ export async function classify(content: string, model: LanguageModel = MODEL): P
       timeout: { totalMs: 10_000 },
     })
     return output
-  } catch {
+  } catch (e) {
+    console.error('classify failed', e)
     return { label: 'private_only', names: [] }
   }
 }

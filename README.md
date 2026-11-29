@@ -7,7 +7,7 @@
 
 ## 기술 스택
 
-Next.js 16 (App Router, Cache Components) · Tailwind CSS 4 · AI SDK 7 + Vercel AI Gateway (`anthropic/claude-haiku-5-5`) · Supabase (Postgres) · Vitest
+Next.js 16 (App Router, Cache Components) · Tailwind CSS 4 · AI SDK 7 + Vercel AI Gateway (`anthropic/claude-haiku-5.5`) · Supabase (Postgres) · Vitest
 
 ## 로컬 실행
 

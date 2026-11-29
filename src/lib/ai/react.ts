@@ -21,6 +21,7 @@ export async function startReaction(input: PromptInput & { content: string }, mo
     timeout: { firstChunkMs: 15_000, chunkMs: 10_000, totalMs: 45_000 },
     onError({ error: e }) {
       error = e
+      console.error('reaction stream error', e)
     },
   })
   const it = result.textStream[Symbol.asyncIterator]()
