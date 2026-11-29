@@ -37,7 +37,7 @@ describe('POST /api/rant', () => {
     expect(res.headers.get('x-remaining')).toBe('2')
     const saved = await repo.getRant(id)
     expect(saved?.aiResponse).toBe('제가 미쳤었습니다')
-    expect(['kneel', 'sob', 'cider']).toContain(saved?.style)
+    expect(['kneel', 'sincere', 'sob', 'cider']).toContain(saved?.style)
     expect(await used()).toBe(1)
   })
   it.each([
