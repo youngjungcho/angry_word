@@ -103,7 +103,7 @@ export function RantForm() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-bold">어떻게 받아칠까요?</h2>
+        <h2 className="font-bold">어떤 말투로 받아칠까요?</h2>
         <StyleChips value={style} onChange={setStyle} />
       </section>
 

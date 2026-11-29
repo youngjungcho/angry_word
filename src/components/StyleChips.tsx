@@ -10,7 +10,7 @@ export function StyleChips({ value, onChange }: { value: ReactionStyle; onChange
           type="button"
           aria-pressed={value === s.style}
           onClick={() => onChange(s.style)}
-          className={`rounded-2xl border p-3 text-left transition active:scale-95 ${
+          className={`rounded-2xl border p-3 text-left transition active:scale-95 ${s.style === 'random' ? 'col-span-2' : ''} ${
             value === s.style ? 'border-bamboo bg-bamboo-soft' : 'border-line bg-surface'
           }`}
         >

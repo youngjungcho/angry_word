@@ -1,0 +1,19 @@
+HTTP/2 200 
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 0
+cache-control: public, max-age=0, must-revalidate
+content-disposition: inline
+content-type: text/html; charset=utf-8
+date: Sun, 29 Nov 2026 14:38:00 GMT
+link: </>; rel=preconnect; crossorigin=""
+server: Vercel
+set-cookie: aw_did=134d25ec-dd24-45c9-9d09-f0a7da060f56; Path=/; Expires=Mon, 29 Nov 2027 14:38:00 GMT; Max-Age=31536000; Secure; HttpOnly; SameSite=lax
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-matched-path: /
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+x-vercel-cache: PRERENDER
+x-vercel-id: icn1::g7skk-1795963080556-381a213542db
+

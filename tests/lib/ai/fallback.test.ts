@@ -4,7 +4,7 @@ import { FALLBACK_TEMPLATES, detectTopic, fallbackReaction, localClassify } from
 describe('fallbackReaction', () => {
   it('대상×스타일 조합마다 기본 답변이 4개 이상', () => {
     for (const target of ['boss', 'peer', 'junior', 'client', 'company', 'custom'] as const) {
-      for (const style of ['kneel', 'sob', 'cider'] as const) {
+      for (const style of ['kneel', 'sincere', 'sob', 'cider'] as const) {
         expect(FALLBACK_TEMPLATES[target][style].length, `${target}/${style}`).toBeGreaterThanOrEqual(4)
       }
     }
@@ -85,5 +85,16 @@ describe('호칭이 없을 때 부르는 이름', () => {
     expect(t).toContain('거래처 담당자')
     const b = fallbackReaction({ targetType: 'boss', targetLabel: '', style: 'cider' }, () => 0)
     expect(b).toContain('부장님')
+  })
+})
+
+describe('진지하게', () => {
+  it('유머 표현 없이 진지한 사과와 진지한 약속', () => {
+    for (let r = 0; r < 1; r += 0.25) {
+      const t = fallbackReaction({ targetType: 'boss', targetLabel: null, style: 'sincere', content: '매일 야근 시키지 마세요' }, () => r)
+      expect(t).not.toMatch(/ㅠ|흑흑|엉엉|법카|치킨|\(추신/)
+      expect(t).toMatch(/죄송|사과/)
+      expect(t).toMatch(/야근|퇴근|업무 시간|일정/)
+    }
   })
 })

@@ -1,0 +1,14 @@
+HTTP/2 200 
+cache-control: no-store
+content-type: text/plain; charset=utf-8
+date: Sun, 29 Nov 2026 14:38:11 GMT
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-fallback: 1
+x-matched-path: /api/rant
+x-rant-id: fca88c41-3f68-4b44-af32-eaf0c005f82c
+x-safety: ok
+x-style: cider
+x-vercel-cache: MISS
+x-vercel-id: icn1::icn1::srqdp-1795963090854-e1edc2e96923
+

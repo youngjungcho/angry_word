@@ -41,7 +41,7 @@ export function ResultActions({
           😆 후련함 +1{relief !== null && ` (${relief})`}
         </button>
         {onRetry ? (
-          <button type="button" className={btn} onClick={onRetry}>🔄 더 빌게 하기</button>
+          <button type="button" className={btn} onClick={onRetry}>🔄 다른 답변 받기</button>
         ) : (
           <span className={`${btn} text-center text-muted`}>🌙 내일 또 와요</span>
         )}

@@ -6,6 +6,7 @@ describe('buildSystemPrompt', () => {
     ['kneel', '비굴'],
     ['sob', '반성문'],
     ['cider', '망신'],
+    ['sincere', '진심'],
   ] as const)('%s 스타일 지시 포함', (style, kw) => {
     const p = buildSystemPrompt({ targetType: 'boss', style })
     expect(p).toContain(kw)
