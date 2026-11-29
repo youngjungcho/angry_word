@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { targetMeta, type TargetType } from '@/lib/domain'
 import { readRelief } from '@/lib/relief'
 
@@ -15,10 +15,11 @@ export interface MyRant {
   createdAt: string
 }
 
+const noop = () => () => {}
+
 export function MyRants({ initial }: { initial: MyRant[] }) {
   const [items, setItems] = useState(initial)
-  const [relief, setRelief] = useState(0)
-  useEffect(() => setRelief(readRelief()), [])
+  const relief = useSyncExternalStore(noop, readRelief, () => 0)
 
   async function remove(id: string) {
     if (!confirm('이 글을 지울까요? 숲에 올린 글이면 숲에서도 사라져요.')) return
