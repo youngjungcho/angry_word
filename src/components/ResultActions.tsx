@@ -17,7 +17,7 @@ export function ResultActions({
 }) {
   const [relief, setRelief] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
-  const [publishing, setPublishing] = useState(autoPublish && !!rantId)
+  const [publishing, setPublishing] = useState(autoPublish && !!rantId && safety === 'ok')
 
   async function share() {
     const text = `${shareText}\n\n🌲 앵그리워드 — 직장인 대나무숲`

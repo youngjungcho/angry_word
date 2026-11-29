@@ -6,6 +6,9 @@ describe('maskText', () => {
     expect(maskText('010-1234-5678로 연락')).toBe('***-****-****로 연락')
     expect(maskText('01012345678')).toBe('***-****-****')
     expect(maskText('a@b.com')).toBe('***@***')
+    expect(maskText('010 1234 5678 연락')).toBe('***-****-**** 연락')
+    expect(maskText('+82 10-1234-5678')).toBe('***-****-****')
+    expect(maskText('+821012345678')).toBe('***-****-****')
   })
   it('인명은 성만 남긴다', () => {
     expect(maskText('김철수 부장 진짜', { names: ['김철수'] })).toBe('김○○ 부장 진짜')

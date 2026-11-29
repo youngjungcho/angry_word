@@ -61,7 +61,7 @@ export function createRantHandler(deps: { repo: Repo; model?: LanguageModel; cla
     const reaction = await startReaction({ ...body, style }, deps.model)
     // AI를 쓸 수 없으면(결제 미등록·장애) 오류 대신 미리 써 둔 기본 답변을 보여 준다
     const fallback = reaction.first === null
-    const first = fallback ? fallbackReaction({ ...body, style }) : reaction.first!
+    const first = fallback ? fallbackReaction({ ...body, style, content: body.content }) : reaction.first!
 
     const id = randomUUID()
     const encoder = new TextEncoder()
