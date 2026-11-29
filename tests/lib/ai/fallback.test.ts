@@ -32,3 +32,19 @@ describe('localClassify', () => {
     expect(localClassify('야근 때문에 피곤해 죽겠다').label).toBe('ok')
   })
 })
+
+describe('조사 처리', () => {
+  it('받침 있는 호칭 뒤에는 이/은/을/과', () => {
+    const t = fallbackReaction({ targetType: 'boss', targetLabel: '김부장', style: 'cider' }, () => 0.4)
+    expect(t).not.toMatch(/김부장(가|는|를|와)(?=[ ,.])/)
+  })
+  it('받침 없는 호칭 뒤에는 가/는/를/와', () => {
+    const t = fallbackReaction({ targetType: 'boss', targetLabel: '김대리', style: 'cider' }, () => 0.4)
+    expect(t).not.toMatch(/김대리(이|은|을|과)[ ,.]/)
+  })
+  it('한글이 아닌 호칭도 깨지지 않는다', () => {
+    const t = fallbackReaction({ targetType: 'boss', targetLabel: 'CEO', style: 'cider' }, () => 0.4)
+    expect(t).toContain('CEO')
+    expect(t).not.toContain('{')
+  })
+})

@@ -40,13 +40,29 @@ const TARGET_BONUS: Record<TargetType, string[]> = {
   custom: ['(추신: 다시는 그러지 않겠습니다. 진심입니다.)', '(추신: 앞으로 잘하겠습니다. 지켜봐 주세요.)'],
 }
 
+const JOSA: Record<string, [string, string]> = { 가: ['이', '가'], 는: ['은', '는'], 를: ['을', '를'], 와: ['과', '와'] }
+
+/** 마지막 글자에 받침이 있는지 (한글이 아니면 받침 없음으로 본다) */
+function hasBatchim(word: string): boolean {
+  const code = word.charCodeAt(word.length - 1) - 0xac00
+  return code >= 0 && code <= 11171 && code % 28 !== 0
+}
+
+/** 템플릿의 {who}가/는/를/와 를 호칭 받침에 맞는 조사로 바꾼다 */
+function withJosa(template: string, who: string): string {
+  const b = hasBatchim(who)
+  return template
+    .replace(/\{who\}(가|는|를|와)/g, (_, j: string) => who + JOSA[j][b ? 0 : 1])
+    .replaceAll('{who}', who)
+}
+
 export function fallbackReaction(
   input: { targetType: TargetType; targetLabel: string | null | undefined; style: ConcreteStyle },
   rand: () => number = Math.random,
 ): string {
   const pick = <T,>(xs: T[]) => xs[Math.min(xs.length - 1, Math.floor(rand() * xs.length))]
   const who = input.targetLabel?.trim() || targetMeta(input.targetType).label
-  const body = pick(FALLBACK_TEMPLATES[input.style]).replaceAll('{who}', who)
+  const body = withJosa(pick(FALLBACK_TEMPLATES[input.style]), who)
   return `${body}\n${pick(TARGET_BONUS[input.targetType])}`
 }
 
