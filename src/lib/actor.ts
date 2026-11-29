@@ -19,7 +19,7 @@ export function readCookie(header: string | null, name: string): string | undefi
 }
 
 export function hashIp(ip: string): string {
-  return createHash('sha256').update(`${process.env.IP_HASH_SALT ?? 'dev-salt'}:${ip}`).digest('hex').slice(0, 32)
+  return createHash('sha256').update(`${process.env.IP_HASH_SALT || process.env.SUPABASE_JWT_SECRET || 'dev-salt'}:${ip}`).digest('hex').slice(0, 32)
 }
 
 export function getActor(req: Request): Actor {

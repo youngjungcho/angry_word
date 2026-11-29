@@ -43,7 +43,7 @@ npm run build
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase 프로젝트 URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | 서버 전용 키. 절대 클라이언트에 노출 금지 |
-| `IP_HASH_SALT` | ✅ | 긴 랜덤 문자열 (IP 해시용) |
+| `IP_HASH_SALT` | 선택 | IP 해시용 솔트. 없으면 Supabase 연동이 넣어 주는 `SUPABASE_JWT_SECRET`을 사용 |
 | `AI_GATEWAY_API_KEY` | 선택 | Vercel 배포에서는 OIDC로 자동 인증되므로 보통 불필요 |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | 선택 | `ca-pub-...` AdSense 승인 후 입력. 비우면 광고 미노출 |
 | `NEXT_PUBLIC_ADSENSE_SLOT_FEED` / `_RESULT` | 선택 | AdSense 광고 단위 ID |

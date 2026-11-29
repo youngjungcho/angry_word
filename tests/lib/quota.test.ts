@@ -64,3 +64,17 @@ describe('reserveQuota (원자적 선점)', () => {
     expect((await reserveQuota(repo, actor)).allowed).toBe(true)
   })
 })
+
+import { hashIp } from '@/lib/actor'
+import { afterEach as after, vi } from 'vitest'
+
+describe('hashIp 솔트', () => {
+  after(() => vi.unstubAllEnvs())
+  it('IP_HASH_SALT가 없으면 SUPABASE_JWT_SECRET을 솔트로 쓴다', () => {
+    vi.stubEnv('IP_HASH_SALT', '')
+    vi.stubEnv('SUPABASE_JWT_SECRET', 'jwt-secret-a')
+    const a = hashIp('1.2.3.4')
+    vi.stubEnv('SUPABASE_JWT_SECRET', 'jwt-secret-b')
+    expect(hashIp('1.2.3.4')).not.toBe(a)
+  })
+})
