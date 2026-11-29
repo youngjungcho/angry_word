@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest'
+import { createRantHandler } from '@/app/api/rant/handler'
+import { createMemoryRepo } from '@/lib/repo/memory'
+import { deviceKey } from '@/lib/actor'
+import { seoulDate } from '@/lib/quota'
+import { failingModel, jsonModel, textModel } from '../helpers/mock-models'
+
+const DEV = '11111111-1111-4111-8111-111111111111'
+const req = (body: unknown) =>
+  new Request('http://x/api/rant', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: `aw_did=${DEV}`, 'x-forwarded-for': '9.9.9.9' },
+    body: JSON.stringify(body),
+  })
+const ok = { targetType: 'boss', content: '금요일 6시에 회의 잡지 마세요', style: 'random' }
+
+function setup(opts: { model?: ReturnType<typeof textModel>; label?: string } = {}) {
+  const repo = createMemoryRepo()
+  const handler = createRantHandler({
+    repo,
+    model: opts.model ?? textModel(['제가 ', '미쳤었습니다']),
+    classifyModel: jsonModel({ label: opts.label ?? 'ok', names: [] }),
+  })
+  const used = () => repo.getUsage(deviceKey(DEV), seoulDate())
+  return { repo, handler, used }
+}
+
+describe('POST /api/rant', () => {
+  it('정상: 스트림 본문, 저장, 횟수 차감', async () => {
+    const { repo, handler, used } = setup()
+    const res = await handler(req(ok))
+    expect(res.status).toBe(200)
+    expect(await res.text()).toBe('제가 미쳤었습니다')
+    const id = res.headers.get('x-rant-id')!
+    expect(res.headers.get('x-safety')).toBe('ok')
+    expect(res.headers.get('x-remaining')).toBe('2')
+    const saved = await repo.getRant(id)
+    expect(saved?.aiResponse).toBe('제가 미쳤었습니다')
+    expect(['kneel', 'sob', 'cider']).toContain(saved?.style)
+    expect(await used()).toBe(1)
+  })
+  it.each([
+    ['공백만', { ...ok, content: '   ' }],
+    ['501자', { ...ok, content: 'ㅋ'.repeat(501) }],
+    ['이모지만', { ...ok, content: '🤬🤬🤬' }],
+    ['잘못된 대상', { ...ok, targetType: 'cat' }],
+    ['21자 호칭', { ...ok, targetLabel: '가'.repeat(21) }],
+  ])('%s → 400, 차감 없음', async (_n, body) => {
+    const { handler, used } = setup()
+    const res = await handler(req(body))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBeTruthy()
+    expect(await used()).toBe(0)
+  })
+  it('JSON이 아니면 400', async () => {
+    const { handler } = setup()
+    const res = await handler(new Request('http://x', { method: 'POST', body: 'nope' }))
+    expect(res.status).toBe(400)
+  })
+  it('AI 실패 → 502, 차감·저장 없음', async () => {
+    const { repo, handler, used } = setup({ model: failingModel() as never })
+    const res = await handler(req(ok))
+    expect(res.status).toBe(502)
+    expect((await res.json()).error).toBe('AI가 잠시 도망갔어요. 다시 시도해 주세요')
+    expect(await used()).toBe(0)
+    expect(await repo.listRantsByDevice(DEV)).toHaveLength(0)
+  })
+  it('하루 3회 사용 후 429', async () => {
+    const { repo, handler } = setup()
+    for (let i = 0; i < 3; i++) await repo.incUsage(deviceKey(DEV), seoulDate())
+    const res = await handler(req(ok))
+    expect(res.status).toBe(429)
+    expect((await res.json()).error).toBe('오늘 무료 횟수를 다 썼어요')
+  })
+  it('위기 입력 → crisis 응답, 차감 없음', async () => {
+    const { handler, used } = setup({ label: 'crisis' })
+    const res = await handler(req(ok))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ crisis: true })
+    expect(await used()).toBe(0)
+  })
+  it('private_only 라벨이 헤더로 전달', async () => {
+    const { handler } = setup({ label: 'private_only' })
+    const res = await handler(req(ok))
+    await res.text()
+    expect(res.headers.get('x-safety')).toBe('private_only')
+  })
+  it('첫 방문이면 쿠키 발급', async () => {
+    const { handler } = setup()
+    const res = await handler(new Request('http://x', { method: 'POST', body: JSON.stringify(ok) }))
+    await res.text()
+    expect(res.headers.get('set-cookie')).toMatch(/^aw_did=/)
+  })
+})
